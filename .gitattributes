@@ -1,1 +1,7 @@
-﻿*.scss linguist-vendored
+# Language statistics: count the application code, not third-party or compiled assets.
+wwwroot/lib/** linguist-vendored
+wwwroot/scss/bootstrap/** linguist-vendored
+*.scss linguist-vendored
+wwwroot/css/style.css linguist-generated
+*.min.css linguist-generated
+*.min.js linguist-generated
