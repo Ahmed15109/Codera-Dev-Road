@@ -2,181 +2,137 @@
 
 # Codera Dev Road
 
-**A server-rendered learning platform for discovering programming tracks, enrolling in courses, completing quizzes, and receiving certificates.**
+**A learning platform: programming tracks, courses, lessons, quizzes and certificates, built with ASP.NET Core MVC.**
 
-**Digital Egypt Pioneers Initiative (DEPI) Graduation Project**<br>
-Owned and maintained by **[Ahmed Abdelmonem](https://github.com/Ahmed15109)**
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/8.0)
+![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4?logo=dotnet&logoColor=white)
+![Identity](https://img.shields.io/badge/ASP.NET%20Core-Identity-512BD4)
+![EF Core 8](https://img.shields.io/badge/EF%20Core-8.0-512BD4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?logo=microsoftsqlserver&logoColor=white)
+[![Live demo](https://img.shields.io/badge/Live%20demo-codera.runasp.net-2ea44f)](https://codera.runasp.net/)
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-[![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/mvc/overview)
-[![EF Core](https://img.shields.io/badge/EF%20Core-8.0-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/ef/core/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-Database-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Identity](https://img.shields.io/badge/ASP.NET%20Core-Identity-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
-[**Live Demo**](https://codera.runasp.net/) · [**Repository**](https://github.com/Ahmed15109/Codera-Dev-Road)
+**Digital Egypt Pioneers Initiative (DEPI) graduation project**<br>
+Backend lead and maintainer: **[Ahmed Abdelmonem](https://github.com/Ahmed15109)**
+
+[Features](#features) · [Architecture](#architecture) · [Security](#security) · [Run locally](#run-locally) · [Team](#team)
 
 </div>
 
-## Project Overview
+---
 
-Codera Dev Road helps learners explore programming tracks, enroll in courses, follow structured lessons, complete quizzes, review results, and receive certificates. Administrators manage the learning catalog, assessments, notifications, certificates, and quiz results through role-protected workflows.
+## Overview
 
-The application was developed collaboratively as a DEPI graduation project. Ahmed Abdelmonem maintains this repository as part of his software engineering portfolio, while the original team’s contributions remain preserved in Git history.
+Learners pick a track, enroll in a course, follow its lessons, take quizzes and get a PDF certificate. Admins manage the whole catalog and see every result. It is a single server-rendered MVC app: **12 controllers, about 70 actions**, ASP.NET Core Identity with `Admin` and `User` roles, and SQL Server through EF Core.
 
-## Key Features
+## Features
 
-- **Learning catalog:** tracks, courses, detail pages, active enrollment, and enrollment-based content access.
-- **Lessons and media:** ordered lessons with uploaded images and videos.
-- **Quizzes and results:** quiz authoring, questions, answers, scoring, answer review, and stored result history.
-- **Accounts and profiles:** ASP.NET Core Identity registration and sign-in, linked domain profiles, and profile-image uploads.
-- **Notifications:** per-user and broadcast notifications with read-state management.
-- **Certificates:** user- and course-linked certificates with PDF generation through Rotativa.
-- **Administration:** role-protected management of tracks, courses, lessons, quizzes, questions, certificates, quiz results, and notifications.
-
-## Technology Stack
-
-| Area | Technologies |
-| --- | --- |
-| Runtime | .NET 8 (`net8.0`) |
-| Web | ASP.NET Core MVC and Razor views |
-| Authentication | ASP.NET Core Identity with Entity Framework Core 8.0.14 |
-| Data | Entity Framework Core 8.0.15 and SQL Server |
-| UI | Bootstrap 5.3.3, Bootstrap Icons 1.10.5, JavaScript, jQuery 3.6.0, jQuery Validation 1.19.5, and Unobtrusive Validation 4.0.0 |
-| PDF generation | Rotativa.AspNetCore 1.4.0 with wkhtmltopdf |
+| For | What they can do |
+|---|---|
+| **Learners** | Browse tracks and courses, enroll, watch lessons (video and images), take quizzes, review answers and past results, download certificates, manage their profile, read notifications |
+| **Admins** | Manage tracks, courses, lessons, quizzes, questions, certificates and notifications; view all quiz results; broadcast or target notifications |
+| **Access rules** | Lesson content opens only after enrollment; users only see their own profile, enrollments, results, certificates and notifications |
 
 ## Architecture
 
-Codera Dev Road is a single-project, server-rendered MVC application. Razor views provide the interface, controllers coordinate workflows and authorization, and controllers use `ApplicationDbContext` directly for domain and Identity data. SQL Server stores both ASP.NET Core Identity records and application entities; Rotativa renders certificate views as PDFs.
-
 ```mermaid
 flowchart LR
-    Browser[Browser] --> Views[Razor Views]
-    Views --> Controllers[MVC Controllers]
-    Controllers --> Identity[ASP.NET Core Identity]
-    Controllers --> Context[ApplicationDbContext]
-    Identity --> SQL[(SQL Server)]
-    Context --> SQL
-    Controllers --> PDF[Rotativa / wkhtmltopdf]
+    B[Browser] --> V[Razor views]
+    V --> C[MVC controllers]
+    C --> I[ASP.NET Core Identity]
+    C --> D[ApplicationDbContext]
+    I --> S[(SQL Server)]
+    D --> S
+    C --> P[Rotativa / wkhtmltopdf<br/>certificate PDFs]
 ```
+
+| Layer | Technology |
+|---|---|
+| Web | ASP.NET Core MVC on .NET 8, Razor views |
+| Identity | ASP.NET Core Identity with roles, linked to a domain `User` profile |
+| Data | Entity Framework Core 8, SQL Server, code-first migrations |
+| UI | Bootstrap 5.3, Bootstrap Icons, jQuery validation |
+| PDF | Rotativa.AspNetCore with wkhtmltopdf |
 
 ## Security
 
-- Identity-based authentication with `Admin` and `User` role authorization.
-- Ownership checks resolve profile, enrollment, notification, certificate, and result access from the authenticated Identity claim.
-- Global antiforgery validation protects form posts.
-- Identity cookies are HTTP-only, secure, and `SameSite=Strict`.
-- Image and video uploads use allowed types, size limits, and generated filenames.
-- Connection strings and bootstrap settings are supplied through User Secrets or environment variables. Administrator bootstrap is disabled unless explicitly enabled and creates or links the domain profile transactionally.
+- Role-based authorization on admin actions and ownership checks on every learner resource, resolved from the signed-in user's claim.
+- Global anti-forgery validation on form posts.
+- Identity cookies are HTTP-only, secure and `SameSite=Strict`.
+- Uploads are checked for type and size and saved under generated file names.
+- Connection strings and the first admin account come from User Secrets or environment variables, never from `appsettings.json`.
 
-## Getting Started
+## Run locally
 
-### Prerequisites
-
-- .NET 8 SDK
-- SQL Server, SQL Server Express, or LocalDB
-- Git and PowerShell
-- Entity Framework Core CLI 8.x for migrations
-
-### Setup
+**Requirements:** .NET 8 SDK and SQL Server (Express or LocalDB is fine).
 
 ```powershell
 git clone https://github.com/Ahmed15109/Codera-Dev-Road.git
 cd Codera-Dev-Road
-dotnet restore
 
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<LOCAL_SQL_CONNECTION_STRING>" --project .\progect_DEPI.csproj
-dotnet user-secrets set "BootstrapAdmin:Enabled" "false" --project .\progect_DEPI.csproj
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your local connection string>" --project .\progect_DEPI.csproj
 
 dotnet tool install --global dotnet-ef --version 8.0.15
 dotnet ef database update --project .\progect_DEPI.csproj
 dotnet run --project .\progect_DEPI.csproj
 ```
 
-The project already declares a `UserSecretsId`. If the EF CLI cannot resolve User Secrets through the design-time context, apply the migration with `--connection "<LOCAL_SQL_CONNECTION_STRING>"` and keep the value local.
-
-Use the HTTPS URL printed by ASP.NET Core for authenticated local workflows. The checked-in wkhtmltopdf executable is Windows-specific; cross-platform PDF hosting is listed in the roadmap.
+Open the HTTPS address printed in the console. Certificate PDFs use the bundled Windows build of wkhtmltopdf.
 
 <details>
-<summary>Optional first-run administrator setup</summary>
+<summary>Create the first admin account</summary>
 
-For an empty database, configure these temporary User Secrets before running the application:
+On an empty database, turn on the one-time bootstrap, run the app once, then turn it off and remove the values:
 
 ```powershell
-dotnet user-secrets set "BootstrapAdmin:Email" "<ADMIN_EMAIL>" --project .\progect_DEPI.csproj
-dotnet user-secrets set "BootstrapAdmin:FullName" "<ADMIN_FULL_NAME>" --project .\progect_DEPI.csproj
-dotnet user-secrets set "BootstrapAdmin:Password" "<STRONG_ADMIN_PASSWORD>" --project .\progect_DEPI.csproj
+dotnet user-secrets set "BootstrapAdmin:Email" "<admin email>" --project .\progect_DEPI.csproj
+dotnet user-secrets set "BootstrapAdmin:FullName" "<admin name>" --project .\progect_DEPI.csproj
+dotnet user-secrets set "BootstrapAdmin:Password" "<strong password>" --project .\progect_DEPI.csproj
 dotnet user-secrets set "BootstrapAdmin:Enabled" "true" --project .\progect_DEPI.csproj
 dotnet run --project .\progect_DEPI.csproj
-```
 
-The bootstrap creates or links one Identity/domain profile pair and assigns the `Admin` role without resetting an existing password. Disable it and remove the temporary values after setup:
-
-```powershell
+# After the first run
 dotnet user-secrets set "BootstrapAdmin:Enabled" "false" --project .\progect_DEPI.csproj
-dotnet user-secrets remove "BootstrapAdmin:Email" --project .\progect_DEPI.csproj
-dotnet user-secrets remove "BootstrapAdmin:FullName" --project .\progect_DEPI.csproj
 dotnet user-secrets remove "BootstrapAdmin:Password" --project .\progect_DEPI.csproj
 ```
 
+The bootstrap creates or links one admin profile and never resets an existing password.
+
 </details>
 
-## Project Structure
+## Project structure
 
 ```text
-Controllers/        MVC endpoints and workflows
-Models/             Domain entities and ApplicationDbContext
-ViewModels/         Form and quiz input models
-Views/              Razor UI grouped by feature
-Migrations/         EF Core SQL Server migrations
-wwwroot/             CSS, JavaScript, media, and Rotativa assets
-Program.cs           Services, middleware, roles, and startup
-progect_DEPI.csproj  Target framework and package references
+Controllers/   12 MVC controllers: courses, lessons, quizzes, results, certificates, notifications, accounts
+Models/        Entities and ApplicationDbContext
+ViewModels/    Form and quiz input models
+Views/         Razor views grouped by feature
+Migrations/    EF Core migrations
+wwwroot/       CSS, JavaScript, uploads and Rotativa binaries
+Program.cs     Services, middleware, roles and admin bootstrap
 ```
 
-## Live Demo
+## Next steps
 
-[https://codera.runasp.net/](https://codera.runasp.net/)
+- Automated tests (there is no test project yet).
+- Finish the `Payment` and `Review` features, which exist in the data model only.
+- Score quizzes in one server-side step so results and certificates rely only on validated answers.
+- Assign the learner role consistently at registration.
+- Cross-platform PDF generation, so the app can run on Linux.
 
-The hosted demo is separate from this repository and may not reflect the latest local changes unless independently verified. Local security fixes should not be considered deployed until a separate deployment has occurred.
+## Team
 
-## Roadmap
+Built by a DEPI team; every commit is kept in the [history](https://github.com/Ahmed15109/Codera-Dev-Road/commits) and the [contributors graph](https://github.com/Ahmed15109/Codera-Dev-Road/graphs/contributors).
 
-- Add automated test coverage; no automated test project currently exists in the solution.
-- Complete the `Payment` and `Review` user-facing workflows.
-- Consolidate quiz scoring into one server-validated workflow so stored results and certificates are based on validated answers.
-- Normalize learner role assignment during registration.
-- Provide cross-platform deployment support for Rotativa/wkhtmltopdf.
+**Ahmed Abdelmonem (backend lead, maintainer)**
+- Backend architecture, data models, relationships and migrations.
+- Identity integration with domain profiles, role-based authorization and ownership checks.
+- Enrollment, lessons, quizzes and results, certificates, notifications and profiles.
+- Image uploads, startup and security configuration, merging the team's work, and this documentation.
 
-## Project Ownership and Contributions
+**Teammates:** [MarthaFathy-1](https://github.com/MarthaFathy-1) and [mohamedgamall155](https://github.com/mohamedgamall155) worked on controllers and views, and the team built the front-end layouts.
 
-This repository is owned and maintained by **Ahmed Abdelmonem**. Codera Dev Road was developed collaboratively during the **Digital Egypt Pioneers Initiative (DEPI)**. The project reflects a collaborative team effort, with original authorship preserved through Git history.
+## License and contact
 
-### My Contributions — Ahmed Abdelmonem
+No open-source license is included, so all rights are reserved. Third-party libraries keep their own licenses.
 
-As the primary backend developer on the project, I was responsible for designing and implementing most of the server-side application, including core business logic, data access, authentication, and administrative workflows.
-
-My contributions include:
-
-- Designed and implemented the majority of the ASP.NET Core MVC backend architecture and business logic.
-- Developed and maintained most Controllers, including administrative and learner workflows.
-- Designed and implemented Entity Framework Core data models, relationships, and database migrations.
-- Integrated ASP.NET Core Identity with domain profiles using `IdentityId` and strengthened authentication and registration workflows.
-- Implemented role-based authorization, ownership validation, and application security improvements.
-- Developed course enrollment, lessons, quizzes, quiz results, certificates, notifications, and profile management features.
-- Implemented image upload, storage, and rendering for courses and categories.
-- Enhanced certificate generation and course-linked certificate management.
-- Refactored application startup, configuration, and security settings.
-- Consolidated database migrations and merged collaborative work while preserving contributor history.
-- Wrote and maintained the project documentation and repository structure.
-
-The project was developed collaboratively during the Digital Egypt Pioneers Initiative (DEPI). Original authorship and all team contributions remain preserved through Git history. Original attribution remains available through the [Git history](https://github.com/Ahmed15109/Codera-Dev-Road/commits) and the [GitHub contributors graph](https://github.com/Ahmed15109/Codera-Dev-Road/graphs/contributors).
-
-## License
-
-No repository-level license currently exists. This project should not be treated as open source or granted reuse rights without an explicit license. Third-party libraries retain their own licenses.
-
-## Contact
-
-**Ahmed Abdelmonem**
-
-- GitHub: [Ahmed15109](https://github.com/Ahmed15109)
-- LinkedIn: [ahmed-abdelmonem-2a43b824a](https://www.linkedin.com/in/ahmed-abdelmonem-2a43b824a)
+[GitHub](https://github.com/Ahmed15109) · [LinkedIn](https://www.linkedin.com/in/ahmed-abdelmonem-2a43b824a)
